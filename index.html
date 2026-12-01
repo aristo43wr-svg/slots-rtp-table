@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RTP de slots — tabela de referência</title>
+<meta name="description" content="Tabela de RTP (retorno ao jogador) e volatilidade de slots populares no Brasil, com explicação de como calcular o retorno esperado.">
+<style>
+:root{--bg:#101010;--card:#1a1a1a;--line:#2b2b2b;--ink:#f0efe8;--mut:#999;--acc:#d4b064;--hi:#5fbf7f;--lo:#d96b6b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:22px}
+.wrap{max-width:940px;margin:0 auto}
+h1{font:600 clamp(24px,3.6vw,34px)/1.2 Georgia,serif;margin:0 0 6px;letter-spacing:-.02em}
+.lede{color:var(--mut);margin:0 0 22px;font-size:14.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px;overflow-x:auto}
+h2{font:600 17px/1.3 Georgia,serif;margin:0 0 12px}
+table{border-collapse:collapse;font-size:13.5px;width:100%;min-width:520px}
+th,td{padding:9px 11px;text-align:left;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;font-weight:500;cursor:pointer;user-select:none;white-space:nowrap}
+th:hover{color:var(--ink)}
+tbody tr:hover{background:#141414}
+.rtp{font-weight:600}
+.rtp.hi{color:var(--hi)}.rtp.lo{color:var(--lo)}
+.vol{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11.5px;white-space:nowrap}
+.vol.b{background:#1d2d3d;color:#93c5f0}
+.vol.m{background:#3d3519;color:#efd08a}
+.vol.a{background:#3d1f1f;color:#f0a8a8}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+label{display:block;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px}
+input{width:100%;padding:10px 11px;border-radius:7px;border:1px solid var(--line);background:#0a0a0a;color:var(--ink);font-size:15px}
+.res{background:#0a0a0a;border:1px solid var(--line);border-radius:8px;padding:13px;margin-top:14px}
+.res b{font-size:22px;display:block}
+footer{color:var(--mut);font-size:13px;margin-top:22px;border-top:1px solid var(--line);padding-top:15px}
+a{color:var(--acc)}
+.note{background:#0a0a0a;border-left:3px solid var(--acc);padding:12px 14px;border-radius:0 6px 6px 0;font-size:13.5px;color:var(--mut);margin-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>RTP de slots</h1>
+  <p class="lede">Retorno ao jogador e volatilidade dos títulos mais jogados no Brasil. RTP é média de milhões de giros — não garantia por sessão.</p>
+
+  <div class="card">
+    <h2>Calculadora de retorno esperado</h2>
+    <div class="calc">
+      <div><label for="stake">Aposta por giro</label><input id="stake" type="number" value="2" min="0.1" step="0.1"></div>
+      <div><label for="spins">Quantidade de giros</label><input id="spins" type="number" value="1000" min="1" step="100"></div>
+      <div><label for="rtp">RTP do slot (%)</label><input id="rtp" type="number" value="96" min="80" max="100" step="0.1"></div>
+    </div>
+    <div class="res" id="res"></div>
+    <div class="note">
+      Fórmula: <code>retorno esperado = aposta × giros × (RTP ÷ 100)</code>.
+      A diferença entre o total apostado e o retorno é o custo teórico do jogo — e é exatamente aí que entra a sorte na sessão.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Slots populares</h2>
+    <table id="tbl">
+      <thead><tr>
+        <th data-k="name">Jogo</th>
+        <th data-k="prov">Provedor</th>
+        <th data-k="rtp">RTP</th>
+        <th data-k="vol">Volatilidade</th>
+        <th data-k="max">Ganho máximo</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <footer>
+    RTP declarado pelos provedores e pode variar por configuração de cassino.
+    Guia completo: <a href="https://guiadoolimpo.top/?utm_source=github&utm_medium=referral">Gates of Olympus — símbolos e multiplicadores</a>.
+  </footer>
+</div>
+<script>
+const SLOTS = [
+  { name: 'Gates of Olympus', prov: 'Pragmatic Play', rtp: 96.50, vol: 'b', max: '5.000x' },
+  { name: 'Sweet Bonanza', prov: 'Pragmatic Play', rtp: 96.48, vol: 'b', max: '21.100x' },
+  { name: 'Sugar Rush', prov: 'Pragmatic Play', rtp: 96.50, vol: 'b', max: '5.000x' },
+  { name: 'Fortune Tiger', prov: 'PG Soft', rtp: 96.81, vol: 'm', max: '2.500x' },
+  { name: 'Fortune Ox', prov: 'PG Soft', rtp: 96.75, vol: 'm', max: '2.500x' },
+  { name: 'Fortune Rabbit', prov: 'PG Soft', rtp: 96.75, vol: 'm', max: '2.500x' },
+  { name: 'Fortune Dragon', prov: 'PG Soft', rtp: 96.72, vol: 'm', max: '2.500x' },
+  { name: 'Aviator', prov: 'Spribe', rtp: 97.00, vol: 'a', max: '1.000x' },
+  { name: 'Mines', prov: 'Spribe', rtp: 97.00, vol: 'a', max: '1.000x' },
+  { name: 'Big Bass Bonanza', prov: 'Pragmatic Play', rtp: 96.71, vol: 'm', max: '4.000x' },
+  { name: 'Starburst', prov: 'NetEnt', rtp: 96.09, vol: 'b', max: '500x' },
+  { name: 'Book of Dead', prov: 'Play\'n GO', rtp: 94.25, vol: 'a', max: '5.000x' },
+  { name: 'Wolf Gold', prov: 'Pragmatic Play', rtp: 96.01, vol: 'm', max: '2.500x' },
+  { name: 'Gonzo\'s Quest', prov: 'NetEnt', rtp: 95.97, vol: 'a', max: '2.500x' },
+  { name: 'Olympus Rise', prov: 'Pragmatic Play', rtp: 96.00, vol: 'm', max: '2.000x' },
+];
+const VOL = { b: 'Baixa', m: 'Média', a: 'Alta' };
+let sortKey = 'rtp', asc = false;
+
+function render() {
+  const rows = [...SLOTS].sort((a, b) => {
+    const x = a[sortKey], y = b[sortKey];
+    if (typeof x === 'number') return asc ? x - y : y - x;
+    return asc ? String(x).localeCompare(String(y)) : String(y).localeCompare(String(x));
+  });
+  document.querySelector('#tbl tbody').innerHTML = rows.map(s =>
+    `<tr><td>${s.name}</td><td style="color:var(--mut)">${s.prov}</td>` +
+    `<td class="rtp ${s.rtp >= 96.5 ? 'hi' : s.rtp < 95 ? 'lo' : ''}">${s.rtp.toFixed(2)}%</td>` +
+    `<td><span class="vol ${s.vol}">${VOL[s.vol]}</span></td><td>${s.max}</td></tr>`
+  ).join('');
+}
+
+document.querySelectorAll('th[data-k]').forEach(th => {
+  th.addEventListener('click', () => {
+    const k = th.dataset.k;
+    if (k === sortKey) asc = !asc;
+    else { sortKey = k; asc = false; }
+    render();
+  });
+});
+
+function calc() {
+  const stake = Number(document.getElementById('stake').value) || 0;
+  const spins = Number(document.getElementById('spins').value) || 0;
+  const rtp = Number(document.getElementById('rtp').value) || 0;
+  const total = stake * spins;
+  const back = total * rtp / 100;
+  const cost = total - back;
+  document.getElementById('res').innerHTML =
+    `<span style="color:var(--mut);font-size:12.5px;text-transform:uppercase;letter-spacing:.05em">Total apostado ${total.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>` +
+    `<b>Retorno esperado ${back.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</b>` +
+    `<span style="color:var(--mut);font-size:13.5px">Custo teórico do jogo: ${cost.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>`;
+}
+['stake', 'spins', 'rtp'].forEach(id => document.getElementById(id).addEventListener('input', calc));
+render(); calc();
+</script>
+</body>
+</html>
